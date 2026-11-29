@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import {
   createColumnHelper,
   getCoreRowModel,
+  getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
   type PaginationState,
@@ -56,9 +57,10 @@ function AdminProductosPage() {
   const [productoSeleccionado, setProductoSeleccionado] = useState<Producto | null>(null)
   const [productoStock, setProductoStock] = useState<Producto | null>(null)
   const { data: categorias } = useCategorias()
+  // El panel trae hasta 100 productos y la tabla pagina en el navegador
   const { data, isPending, isError, refetch } = useProductos({
-    skip: pagination.pageIndex * pagination.pageSize,
-    limit: pagination.pageSize,
+    skip: 0,
+    limit: 100,
     search: busqueda || undefined,
   })
   const crearMutation = useCrearProducto()
@@ -72,10 +74,9 @@ function AdminProductosPage() {
     state: { sorting, pagination },
     onSortingChange: setSorting,
     onPaginationChange: setPagination,
-    manualPagination: true,
-    rowCount: data?.total ?? 0,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
   })
 
   const handleBuscar = (e: FormEvent<HTMLFormElement>) => {

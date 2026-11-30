@@ -35,6 +35,12 @@ export interface PedidoCrear {
   notas?: string
 }
 
+export interface CheckoutDatos {
+  direccion_entrega: string
+  forma_pago: FormaPago
+  notas: string
+}
+
 export interface FiltrosPedidos {
   skip: number
   limit: number

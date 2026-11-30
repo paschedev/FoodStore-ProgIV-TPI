@@ -1,41 +1,17 @@
 import { useState } from 'react'
-import {
-  createColumnHelper,
-  getCoreRowModel,
-  useReactTable,
-  type PaginationState,
-} from '@tanstack/react-table'
+import type { PaginationState } from '@tanstack/react-table'
 import { handleApiError } from '@/shared/api/handleApiError'
 import EstadoError from '@/shared/components/EstadoError'
 import EstadoVacio from '@/shared/components/EstadoVacio'
 import Skeleton from '@/shared/components/Skeleton'
-import Tabla from '@/shared/components/Tabla'
 import BadgeEstado from '@/shared/ui/BadgeEstado'
 import Button from '@/shared/ui/Button'
 import Modal from '@/shared/ui/Modal'
-import { formatearFecha, formatearPrecio } from '@/shared/utils/formato'
+import { formatearFecha } from '@/shared/utils/formato'
 import PedidoDetalle from '../components/PedidoDetalle'
+import PedidosTabla from '../components/PedidosTabla'
 import { useCambiarEstadoPedido, usePedidos } from '../hooks/usePedidos'
-import { ESTADOS, TRANSICIONES, type EstadoPedido, type Pedido } from '../types/pedido'
-
-const columnHelper = createColumnHelper<Pedido>()
-
-const columnas = [
-  columnHelper.accessor('id', { header: 'Número', enableSorting: false }),
-  columnHelper.accessor('usuario_id', { header: 'Cliente', enableSorting: false, cell: (info) => `Usuario #${info.getValue()}` }),
-  columnHelper.accessor('created_at', { header: 'Fecha', enableSorting: false, cell: (info) => formatearFecha(info.getValue()) }),
-  columnHelper.accessor('estado', { header: 'Estado', enableSorting: false, cell: (info) => <BadgeEstado estado={info.getValue()} /> }),
-  columnHelper.accessor('total', { header: 'Total', enableSorting: false, cell: (info) => formatearPrecio(info.getValue()) }),
-]
-
-const textoAccion: Record<EstadoPedido, string> = {
-  PENDIENTE: 'Pendiente',
-  EN_PREPARACION: 'Preparar',
-  ENTREGADO: 'Entregar',
-  CANCELADO: 'Cancelar',
-}
-
-const sinPedidos: Pedido[] = []
+import { ESTADOS, type EstadoPedido, type Pedido } from '../types/pedido'
 
 function AdminPedidosPage() {
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 8 })
@@ -47,16 +23,6 @@ function AdminPedidosPage() {
     estado,
   })
   const cambiarEstadoMutation = useCambiarEstadoPedido()
-
-  const table = useReactTable({
-    data: data?.items ?? sinPedidos,
-    columns: columnas,
-    state: { pagination },
-    onPaginationChange: setPagination,
-    manualPagination: true,
-    rowCount: data?.total ?? 0,
-    getCoreRowModel: getCoreRowModel(),
-  })
 
   const handleCambiarEstado = (pedido: Pedido, nuevoEstado: EstadoPedido) => {
     if (nuevoEstado === 'CANCELADO' && !window.confirm(`¿Cancelar el pedido #${pedido.id}? Se va a devolver el stock.`)) return
@@ -92,23 +58,14 @@ function AdminPedidosPage() {
       ) : data.items.length === 0 ? (
         <EstadoVacio mensaje="No hay pedidos para mostrar." />
       ) : (
-        <Tabla
-          table={table}
-          acciones={(pedido) => (
-            <>
-              <Button variante="secondary" onClick={() => setPedidoDetalle(pedido)}>Ver</Button>
-              {TRANSICIONES[pedido.estado].map((siguiente) => (
-                <Button
-                  key={siguiente}
-                  variante={siguiente === 'CANCELADO' ? 'danger' : 'primary'}
-                  onClick={() => handleCambiarEstado(pedido, siguiente)}
-                  disabled={cambiarEstadoMutation.isPending}
-                >
-                  {textoAccion[siguiente]}
-                </Button>
-              ))}
-            </>
-          )}
+        <PedidosTabla
+          pedidos={data.items}
+          total={data.total}
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          deshabilitado={cambiarEstadoMutation.isPending}
+          onVer={setPedidoDetalle}
+          onCambiarEstado={handleCambiarEstado}
         />
       )}
       {pedidoDetalle && (

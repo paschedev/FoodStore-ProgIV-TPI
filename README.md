@@ -3,7 +3,7 @@
 Aplicación web para un negocio de comidas. Los clientes se registran, recorren el catálogo, arman un carrito y confirman pedidos indicando dirección de entrega y forma de pago. El administrador gestiona categorías, productos, stock, pedidos y usuarios desde un panel.
 
 - **Repositorio:** https://github.com/paschedev/FoodStore-ProgIV-TPI
-- **Video de demostración:** _(completar con el link público del video)_
+- **Video de demostración:** https://youtu.be/1aXHgHEyYNk
 
 ## Tecnologías
 
